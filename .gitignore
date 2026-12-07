@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# 개인 녹화 데이터와 학습된 모델 (collect.py / train.py로 다시 만듦)
+data/
+models/
