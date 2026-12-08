@@ -332,19 +332,23 @@ class MLP:
 # ---------------------------------------------------------------------------
 # 한글 텍스트 (cv2.putText는 한글 불가 → PIL로 렌더 후 캐시)
 # ---------------------------------------------------------------------------
+_WIN_FONTS = os.path.join(os.environ.get("WINDIR", "C:/Windows"), "Fonts")
 _FONT_CANDIDATES = [
     "/System/Library/Fonts/AppleSDGothicNeo.ttc",
     "/System/Library/Fonts/Supplemental/AppleGothic.ttf",
     "/Library/Fonts/Arial Unicode.ttf",
-    "C:/Windows/Fonts/malgun.ttf",
+    os.path.join(_WIN_FONTS, "malgun.ttf"),          # Windows: 맑은 고딕
     "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
 ]
+_BOLD_FILES = {os.path.join(_WIN_FONTS, "malgun.ttf"): os.path.join(_WIN_FONTS, "malgunbd.ttf")}
 
 
 @lru_cache(maxsize=16)
 def _font(size, bold):
     from PIL import ImageFont
     for path in _FONT_CANDIDATES:
+        if bold and os.path.exists(_BOLD_FILES.get(path, "")):
+            path = _BOLD_FILES[path]
         if os.path.exists(path):
             try:
                 idx = 6 if (bold and path.endswith("AppleSDGothicNeo.ttc")) else 0
@@ -419,13 +423,19 @@ def draw_hands(frame, results):
 
 
 def open_camera(index=0, width=1280, height=720):
-    cap = cv2.VideoCapture(index)
+    cap = None
+    if os.name == "nt":  # Windows 기본 백엔드(MSMF)는 여는 데 오래 걸리는 경우가 많아 DirectShow 먼저 시도
+        cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)
+        if not cap.isOpened():
+            cap.release(); cap = None
+    if cap is None:
+        cap = cv2.VideoCapture(index)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
     if not cap.isOpened():
         cap.release()
         raise SystemExit(f"카메라 {index}번을 열 수 없습니다. --cam 옵션으로 다른 번호를 시도하세요. "
-                         "(macOS: 시스템 설정 > 개인정보 보호 > 카메라 에서 터미널 권한 확인)")
+                         "(macOS: 시스템 설정 > 개인정보 보호 > 카메라 / Windows: 설정 > 개인 정보 > 카메라 에서 앱 권한 확인)")
     return cap
 
 
@@ -441,7 +451,9 @@ def seal_icon(sid, size):
     if key in _ICON_CACHE:
         return _ICON_CACHE[key]
     path = os.path.join(ASSET_DIR, f"{sid}.png")
-    img = cv2.imread(path) if os.path.exists(path) else None
+    img = None
+    if os.path.exists(path):  # cv2.imread는 Windows에서 한글 경로를 못 읽어서 np.fromfile로 읽음
+        img = cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR)
     canvas = np.full((size, size, 3), 255, np.uint8)
     if img is not None:
         h, w = img.shape[:2]

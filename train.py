@@ -108,7 +108,7 @@ def calibrate(m, sessions, labels, rng, margin=1.3, n_protos=400):
         allf = np.concatenate(feats[sid])
         m.protos[sid] = allf[rng.choice(len(allf), min(n_protos, len(allf)), replace=False)]
     # 인끼리 얼마나 겹치는지: 다른 인 프레임이 이 인의 허용 거리 안에 드는 비율
-    print("\n거리 기준 (허용 거리 / 다른 인과 겹침 — 겹침이 크면 그 인끼리 헷갈리기 쉬움)")
+    print("\n거리 기준 (허용 거리 / 다른 인과 겹침 - 겹침이 크면 그 인끼리 헷갈리기 쉬움)")
     for sid in labels:
         others = [np.concatenate(feats[o]) for o in labels if o != sid]
         if not others:
@@ -139,7 +139,7 @@ def main():
         print(f"  {C.SEAL_NAME[s]:<8s} 녹화 {len(ss)}회, {sum(len(x[2]) for x in ss)} 프레임")
     missing = [C.SEAL_NAME[s] for s in C.SEAL_IDS if s not in labels]
     if missing:
-        print("  ⚠ 데이터 없음 (이 인은 인식되지 않습니다):", ", ".join(missing))
+        print("  [!] 데이터 없음 (이 인은 인식되지 않습니다):", ", ".join(missing))
 
     # ---- 검증용 분할: 녹화 단위 ----
     train_s, val_s = [], []

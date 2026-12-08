@@ -1,0 +1,6 @@
+# Python 3.9 ~ 3.12 (mediapipe 0.10.14는 3.13 이상을 지원하지 않음)
+# mediapipe 최신 버전은 이 프로젝트가 쓰는 mp.solutions(Hands·FaceMesh·SelfieSegmentation)가 없어서 버전을 고정
+mediapipe==0.10.14
+numpy
+pillow
+# opencv는 mediapipe가 opencv-contrib-python으로 함께 설치함 (opencv-python을 따로 설치하지 마세요)

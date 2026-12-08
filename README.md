@@ -3,11 +3,23 @@
 손 랜드마크만으로 인(印)을 인식하고, 인을 순서대로 쌓아 인술이 완성되면 이펙트를 보여줍니다.
 
 ```bash
-conda activate claude
 python collect.py   # 1) 데이터 수집
 python train.py     # 2) 학습  → models/seal_mlp.npz
 python naruto.py    # 3) 실행
 ```
+
+## 설치 (macOS · Windows · Linux)
+Python **3.9 ~ 3.12**가 필요합니다 (mediapipe 0.10.14가 3.13 이상을 지원하지 않음).
+
+```bash
+conda create -n naruto python=3.12 -y
+conda activate naruto
+pip install -r requirements.txt
+```
+- conda 대신 `python -m venv .venv` 후 `.venv\Scripts\activate`(Windows) 또는 `source .venv/bin/activate`(macOS/Linux)도 됩니다.
+- mediapipe 최신 버전에는 이 프로젝트가 쓰는 `mp.solutions`가 없어서 `0.10.14`로 고정했습니다. opencv는 mediapipe가 함께 설치하니 `opencv-python`을 따로 설치하지 마세요(`cv2`가 두 벌 깔려 충돌).
+- Windows: 한글은 맑은 고딕으로 표시됩니다. 카메라가 안 열리면 `설정 > 개인 정보 > 카메라`에서 데스크톱 앱 권한을 켜고, `--cam 1`처럼 번호를 바꿔 보세요.
+- macOS: 처음 실행할 때 터미널의 카메라 권한을 허용해야 합니다.
 
 ## 1. 수집 (`collect.py`)
 ![인 예시](assets/seals_reference.png)

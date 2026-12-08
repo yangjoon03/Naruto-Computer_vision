@@ -43,7 +43,7 @@ class SealRecognizer:
         self.guess, self.reason, self.ratio = None, "", None
         self.use_dist = dist > 0 and bool(getattr(model, "protos", None))
         if dist > 0 and not self.use_dist:
-            print("⚠ 모델에 거리 기준이 없습니다. train.py를 다시 실행하면 낯선 자세 거르기가 켜집니다.")
+            print("[!] 모델에 거리 기준이 없습니다. train.py를 다시 실행하면 낯선 자세 거르기가 켜집니다.")
 
     def update(self, lms, present):
         self.reason, self.ratio = "", None
